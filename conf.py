@@ -20,7 +20,12 @@
 # import sys
 # sys.path.insert(0, os.path.abspath('.'))
 
+import html
 import os
+import posixpath
+import shutil
+from pathlib import Path
+from urllib.parse import quote
 
 def get_version():
     with open("VERSION") as f:
@@ -290,5 +295,44 @@ intersphinx_mapping = {
     'trellis': ('https://docs.trellisfabric.org/master', None),
     }
 
+# -- Redirects from the old /master/ addresses -------------------------------
+
+# The docs used to be published under /master/, and other sites still link
+# there. Every current page gets a redirect.
+# GitHub Pages has no server-side redirects. Search engines treat an immediate
+# meta refresh as a permanent one; the script also keeps the #section.
+redirect_page = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page moved</title>
+<link rel="canonical" href="{canonical}">
+<script>location.replace("{target}" + location.hash)</script>
+<meta http-equiv="refresh" content="0; url={target}">
+</head>
+<body><p>This page has moved to <a href="{target}">{canonical}</a>.</p></body>
+</html>
+"""
+
+
+def write_master_redirects(app, exception):
+    if exception or app.builder.name != 'html':
+        return
+
+    outdir = Path(app.outdir)
+    for page in app.env.found_docs:
+        redirect = outdir / 'master' / f'{page}.html'
+        redirect.parent.mkdir(parents=True, exist_ok=True)
+        target = posixpath.relpath(f'{page}.html', posixpath.dirname(f'master/{page}'))
+        redirect.write_text(redirect_page.format(
+            canonical=html.escape(app.config.html_baseurl + quote(f'{page}.html')),
+            target=html.escape(quote(target)),
+        ), encoding='utf-8')
+
+    # Lets other Sphinx projects that use the old address in intersphinx build
+    shutil.copyfile(outdir / 'objects.inv', outdir / 'master' / 'objects.inv')
+
+
 def setup(app):
     app.add_css_file('css/rtd_theme_mods.css')
+    app.connect('build-finished', write_master_redirects)
