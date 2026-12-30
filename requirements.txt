@@ -6,6 +6,7 @@ doc8~=1.1.1
 docutils~=0.19
 reuse~=2.1.0
 sphinx-rtd-theme~=2.0.0
+sphinx-sitemap~=2.9.1
 sphinxcontrib-spelling~=8.0.0
 sphinx-multiversion~=0.2.4
 myst-parser~=1.0.0

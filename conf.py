@@ -60,6 +60,7 @@ extensions = [
     'sphinx.ext.intersphinx',
     'sphinx.ext.mathjax',
     'sphinx.ext.todo',
+    'sphinx_sitemap',
     'sphinxcontrib.spelling',
 ]
 
@@ -125,6 +126,15 @@ pygments_style = None
 # a list of builtin themes.
 #
 html_theme = 'sphinx_rtd_theme'
+
+# Published address of the docs, used for canonical URLs and sitemap.xml.
+html_baseurl = 'https://docs.sd-ran.aetherproject.org/'
+
+# Pages are published at the root, without a language or version directory.
+sitemap_url_scheme = '{link}'
+
+# Files copied as they are to the root of the site.
+html_extra_path = ['robots.txt']
 
 html_logo = '_static/sdran.svg'
 
